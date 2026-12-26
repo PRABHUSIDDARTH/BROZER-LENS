@@ -1,0 +1,79 @@
+{
+  "brand": "Kaveri Valley College fee desk",
+  "networks": [
+    {
+      "name": "exam_fee_desk",
+      "front_man": "fee_desk",
+      "hocon": "./exam_fee_desk.network.json",
+      "description": "Exam fee dates, amounts, steps and refund rules.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What is the last date, and is there a fine after it?",
+        "How much is it for 5 theory papers and 2 practicals?",
+        "Set 5 theory papers and 2 practicals in the form.",
+        "Can you change my name on the hall ticket?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "exam_fee_desk",
+    "front_man": "fee_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#6d1a36"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "exam_fee_desk",
+        "front_man": "fee_desk",
+        "aliases": [
+          "exam_fee_desk",
+          "fee_desk"
+        ],
+        "url": "exam_fee_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_fee_rules",
+      "quote_exam_fee",
+      "get_fee_form",
+      "fill_papers",
+      "pay_exam_fee"
+    ]
+  }
+}

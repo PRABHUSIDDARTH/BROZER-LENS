@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam fee | Kaveri Valley College (demo)</title>
+  <meta name="description" content="Demo exam fee portal of a made-up college, with its own agent network.">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/portal-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="demo">Demo site. Kaveri Valley College is made up, and no money is taken.</p>
+  <header>
+    <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 3l15 6v11c0 9-7 14-15 17C12 34 5 29 5 20V9z" fill="#6d1a36"/><path d="M10 22c4-3 6 3 10 0s6 3 10 0M10 27c4-3 6 3 10 0s6 3 10 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M20 9l3 6h-6z" fill="#e7b83e"/></svg>
+    <div><strong>Kaveri Valley College</strong><span>Student services</span></div>
+    <a href="#assistant">Ask the fee desk</a>
+  </header>
+  <main>
+    <section class="form-side" aria-labelledby="page-title">
+      <h1 id="page-title">Exam fee, April 2027</h1>
+      <p id="status" class="status"></p>
+      <form id="fee-form" novalidate>
+        <label for="register-number">Register number</label>
+        <input id="register-number" autocomplete="off" maxlength="12">
+        <label for="student-name">Student name</label>
+        <input id="student-name" autocomplete="name" maxlength="80">
+        <label for="mobile">Mobile number</label>
+        <input id="mobile" autocomplete="tel" inputmode="tel" maxlength="14">
+        <div class="pair">
+          <div><label for="theory">Theory papers</label>
+            <select id="theory"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+          <div><label for="practical">Practical papers</label>
+            <select id="practical"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <p class="sum"><span>Total</span><output id="total"></output></p>
+        <p id="breakdown" class="quiet"></p>
+        <p id="form-message" class="refusal" role="alert"></p>
+        <button id="pay" type="submit"></button>
+      </form>
+      <div id="receipt" class="receipt" role="status" hidden><strong>Paid (demo)</strong><p id="receipt-text"></p></div>
+    </section>
+    <section class="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Before you pay</h2>
+      <table>
+        <tr><th scope="row">Last date</th><td>25 January 2027</td></tr>
+        <tr><th scope="row">With ₹300 fine</th><td>Until 1 February 2027</td></tr>
+        <tr><th scope="row">Theory paper</th><td>₹250 each</td></tr>
+        <tr><th scope="row">Practical paper</th><td>₹400 each</td></tr>
+        <tr><th scope="row">Form fee</th><td>₹50</td></tr>
+      </table>
+      <p>The exam fee is non-refundable. If you paid twice, the exam office returns the second payment within 15 working days.</p>
+      <p>The college never asks for an OTP, a UPI PIN or a password.</p>
+      <p>Exam office, Block A, weekdays 10 am to 4 pm.</p>
+    </section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the fee desk</h2>
+      <p>It knows the dates, fees and steps, and can fill in the number of papers. It never sees your name or numbers: type those in the form.</p>
+      <p class="quiet">Your messages go to the AI provider you choose in the settings. You confirm a payment yourself.</p>
+      <p id="assistant-status" role="status">Connecting the assistant. If this stays, use the form directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="settings"></div>
+        <details class="behind"><summary>Agents at work</summary><div data-ns-slot="agents"></div></details>
+      </div>
+    </section>
+  </main>
+  <footer>Part of the <a href="__LENS_ORIGIN__/">BROZER Lens</a> project for the open agentic web.</footer>
+  <dialog id="pay-dialog" aria-labelledby="pay-title">
+    <form method="dialog"><h2 id="pay-title">Pay the exam fee?</h2><p id="pay-text"></p>
+      <button value="pay">Pay</button> <button value="" class="plain">Go back</button></form>
+  </dialog>
+</body>
+</html>
