@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BROZER Lens | Help with any screen, without your details</title>
+  <meta name="description" content="Stuck on a confusing web page? Show BROZER Lens a screenshot. Your personal details are blacked out in your browser before any AI reads a word.">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="icon" href="favicon.svg">
+  <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="./"><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="4" width="32" height="14" rx="2.5" transform="rotate(-3 17 11)"/></svg>BROZER Lens</a>
+    <nav><a href="#how">How it stays private</a><a href="#builders">For builders</a></nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1 aria-label="Stuck on a web page? Show us the screen and keep your details.">Stuck on a web page? Show us the screen and keep your <button type="button" id="reveal" class="bar" aria-label="Hidden word. Press to show it" aria-pressed="false"><span>details</span></button>.</h1>
+      <p>Names, phone numbers, IDs and codes are blacked out here in your browser. You check the result, and only then does an assistant read it and tell you what to press.</p>
+    </section>
+
+    <section class="bench" data-stage="empty" id="bench" aria-label="Your screen">
+      <div class="left">
+        <div id="drop" class="drop">
+          <input id="file" type="file" accept="image/*" class="visually-hidden">
+          <label for="file" class="button big">Choose a screenshot</label>
+          <p>Or paste one with Ctrl+V, or drop it here.</p>
+          <label class="language">Text on the screen is in
+            <select id="language"><option value="eng">English</option><option value="eng+tam">English and Tamil</option><option value="eng+hin">English and Hindi</option></select></label>
+          <div class="samples"><h2>Or try a made-up one</h2>
+            <ul>
+              <li><button type="button" data-sample="exam-fee"><img src="samples/exam-fee.png" alt="" width="160" height="112"><span>College exam fee</span></button></li>
+              <li><button type="button" data-sample="cashback"><img src="samples/cashback.png" alt="" width="160" height="112"><span>Cashback message</span></button></li>
+              <li><button type="button" data-sample="scholarship"><img src="samples/scholarship.png" alt="" width="160" height="112"><span>Scholarship form</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div id="viewer" class="viewer" hidden>
+          <div class="sheet" id="sheet"><canvas id="picture" role="img" aria-label="Your screenshot with details blacked out"></canvas><div id="overlay" class="overlay"></div></div>
+          <p class="hint" id="hint"></p>
+          <div class="tools"><button type="button" class="plain" id="save">Save the blacked-out picture</button><button type="button" class="plain" id="another">Use another screenshot</button></div>
+        </div>
+      </div>
+
+      <div class="right">
+        <p id="reading" class="reading" role="status" hidden></p>
+        <section id="review" class="panel" hidden aria-labelledby="review-title">
+          <h2 id="review-title" tabindex="-1">Check what the assistant will read</h2>
+          <p>This text is all it gets. The picture stays here.</p>
+          <ol id="lines" class="lines"></ol>
+          <div class="actions"><button type="button" class="button" id="approve">Let the assistant read this</button></div>
+        </section>
+        <section id="findings" class="panel" hidden aria-labelledby="findings-title">
+          <h2 id="findings-title" tabindex="-1">What this screen does</h2>
+          <p class="quiet" id="findings-note"></p>
+          <ul id="warnings" class="warnings"></ul>
+          <ul id="buttons" class="buttons"></ul>
+          <button type="button" class="plain" id="take-back">Change what is hidden</button>
+        </section>
+        <section id="steps" class="panel" hidden aria-labelledby="steps-title">
+          <h2 id="steps-title"></h2><ol id="step-list"></ol>
+          <button type="button" class="plain" id="remove-steps">Remove the steps</button>
+        </section>
+        <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+          <h2 id="assistant-heading">Ask about it</h2>
+          <p id="assistant-status" role="status">Connecting the assistant. If this stays, the rest of the page still works.</p>
+          <div class="asks" id="asks">
+            <button type="button">What does this screen want from me?</button>
+            <button type="button">Is anything here suspicious?</button>
+            <button type="button" id="ask-college" hidden>Ask the college for the official steps</button>
+          </div>
+          <p id="caught" class="caught" role="status" hidden></p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="settings"></div>
+            <details class="behind"><summary>Agents at work</summary><div data-ns-slot="agents"></div></details>
+          </div>
+          <button type="button" class="plain" id="clear">Clear everything</button>
+        </section>
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it stays private</h2>
+      <dl>
+        <dt>The picture never leaves your device</dt>
+        <dd>A text reader runs inside this page. The assistant gets text, never the image.</dd>
+        <dt>You see the exact text first</dt>
+        <dd>Every blacked-out detail becomes a tag such as “[Phone number 1]”. Drag over anything it missed. If you change what is hidden, you approve again.</dd>
+        <dt>A last check on the way out</dt>
+        <dd>Whatever you type, and whatever an agent writes, is searched for your hidden details before it goes to your AI provider, even if they are encoded or written backwards.</dd>
+        <dt>What it cannot promise</dt>
+        <dd>It can miss a detail in a blurry picture, or a name with no label beside it. That is why nothing goes out until you have looked. It can also misread a number, so check any amount on your own screen before you pay.</dd>
+      </dl>
+    </section>
+
+    <section id="builders" class="how" aria-labelledby="builders-title">
+      <h2 id="builders-title">For builders</h2>
+      <p>Lens is an open agentic website. Its agents are described in a public file, run in your browser on the AI provider you choose, and can be called by other sites.</p>
+      <dl>
+        <dt>Call it from your site</dt>
+        <dd>Add <code>__LENS_ORIGIN__/screen_guide</code> to an agent’s tools. It checks a button or message for you and shares one read, <code>check_text</code>, with every site.</dd>
+        <dt>Reuse the guard</dt>
+        <dd>The folder <a href="js/guard/egress.js">js/guard</a> has no dependencies. It finds personal details, swaps them for tags and checks every request a page sends.</dd>
+        <dt>Public files</dt>
+        <dd><a href="agent-manifest.json">Manifest</a>, <a href="screen_guide.network.json">agent network</a>, and the demo portal it can ask, <a href="__PORTAL_ORIGIN__/" id="portal-link">Kaveri Valley College</a>.</dd>
+      </dl>
+    </section>
+  </main>
+  <footer><p><a href="https://github.com/PRABHUSIDDARTH/BROZER-LENS">Open source</a> under Apache-2.0. The sample screens, people and college are made up. Lens helps you read a screen. It is not legal or financial advice.</p></footer>
+</body>
+</html>
