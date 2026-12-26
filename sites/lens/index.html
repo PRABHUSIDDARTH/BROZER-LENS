@@ -51,7 +51,8 @@
         <p id="reading" class="reading" role="status" hidden></p>
         <section id="review" class="panel" hidden aria-labelledby="review-title">
           <h2 id="review-title" tabindex="-1">Check what the assistant will read</h2>
-          <p>This text is all it gets. The picture stays here.</p>
+          <p class="check"><strong>Names and addresses may be missed. Check every line.</strong> <span id="check-more"></span></p>
+          <p>This text is all the assistant gets. The picture stays here. Words Lens does not know are hidden in case they are names. Press a tag to show one that is safe.</p>
           <ol id="lines" class="lines"></ol>
           <div class="actions"><button type="button" class="button" id="approve">Let the assistant read this</button></div>
         </section>
@@ -92,11 +93,11 @@
         <dt>The picture never leaves your device</dt>
         <dd>A text reader runs inside this page. The assistant gets text, never the image.</dd>
         <dt>You see the exact text first</dt>
-        <dd>Every blacked-out detail becomes a tag such as “[Phone number 1]”. Drag over anything it missed. If you change what is hidden, you approve again.</dd>
+        <dd>Every blacked-out detail becomes a tag such as “[Phone number 1]”. Any word it does not know is hidden too, in case it is a name or a town. Drag over anything it missed. If you change what is hidden, you approve again.</dd>
         <dt>A last check on the way out</dt>
-        <dd>Whatever you type, and whatever an agent writes, is searched for your hidden details before it goes to your AI provider, even if they are encoded or written backwards.</dd>
+        <dd>Whatever you type, and whatever an agent writes, is searched for your hidden details before this page’s code sends it to your AI provider. It looks for part of a name, a number split up in another way, and encoded or backwards copies.</dd>
         <dt>What it cannot promise</dt>
-        <dd>It can miss a detail in a blurry picture, or a name with no label beside it. That is why nothing goes out until you have looked. It can also misread a number, so check any amount on your own screen before you pay.</dd>
+        <dd>It can miss a detail in a blurry picture, or a name that is also an ordinary word, such as Rose. On Tamil and Hindi screens it knows only common names and names beside a label, so check those with more care. That is why nothing goes out until you have looked. It can also misread a number, so check any amount on your own screen before you pay.</dd>
       </dl>
     </section>
 
@@ -107,7 +108,7 @@
         <dt>Call it from your site</dt>
         <dd>Add <code>__LENS_ORIGIN__/screen_guide</code> to an agent’s tools. It checks a button or message for you and shares one read, <code>check_text</code>, with every site.</dd>
         <dt>Reuse the guard</dt>
-        <dd>The folder <a href="js/guard/egress.js">js/guard</a> has no dependencies. It finds personal details, swaps them for tags and checks every request a page sends.</dd>
+        <dd>The folder <a href="js/guard/egress.js">js/guard</a> has no dependencies. It finds personal details, swaps them for tags, and checks what the page’s own scripts send by fetch, XMLHttpRequest, beacon, WebSocket and EventSource. It does not see links, pictures, forms, frames or workers, so use it with a strict Content Security Policy.</dd>
         <dt>Public files</dt>
         <dd><a href="agent-manifest.json">Manifest</a>, <a href="screen_guide.network.json">agent network</a>, and the demo portal it can ask, <a href="__PORTAL_ORIGIN__/" id="portal-link">Kaveri Valley College</a>.</dd>
       </dl>

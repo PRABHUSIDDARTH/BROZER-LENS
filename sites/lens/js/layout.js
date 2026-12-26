@@ -105,13 +105,14 @@ export function markDetails(items) {
     if (marks.some((mark) => mark.n === item.n && start < mark.end && end > mark.start)) return;
     marks.push({ id: `${item.n}:${start}`, n: item.n, start, end, kind, value });
   };
-  for (const item of items) {
-    for (const span of detect(item.text)) add(item, span.start, span.end, span.kind, span.value);
-  }
+  // Labels first: a value beside its label is hidden whole, whatever it looks like.
   for (const item of items) {
     const kind = isBareLabel(item.text);
     if (!kind) continue;
     for (const value of valuesOf(item, kind, items)) add(value, 0, value.text.length, kind);
+  }
+  for (const item of items) {
+    for (const span of detect(item.text)) add(item, span.start, span.end, span.kind, span.value);
   }
   // Text that was hard to read may hide a number the rules would have caught.
   for (const item of items) {

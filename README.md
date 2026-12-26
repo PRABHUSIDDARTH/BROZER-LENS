@@ -59,12 +59,12 @@ The addresses are written into the agent files, so build again if one changes. A
 | Step | Where |
 | --- | --- |
 | The picture is read on the device by a bundled copy of Tesseract. It is never uploaded. | `sites/lens/js/reader.js` |
-| Details are found by shape, by label, and by the box beside or below a label. Hard-to-read numbers are hidden too. | `js/guard/detect.js`, `js/layout.js` |
+| Details are found by shape, by label, and by the box beside or below a label. Then every word that is not ordinary English, and every number that is not a date, an amount, a time or a small count, is hidden too. | `js/guard/detect.js`, `js/guard/words`, `js/layout.js` |
 | Agents can read the screen only through `get_screen`, and only after you approve. Any change to what is hidden takes the approval back. | `js/lens-state.js` |
-| Every request the Lens page sends passes a guard, whoever wrote it. It replaces hidden values, also when encoded, reversed or in another case, and refuses what it cannot check. | `js/guard/egress.js`, `js/guard/vault.js` |
+| What the page's own scripts send by fetch, XMLHttpRequest, beacon, WebSocket or EventSource passes a guard. It cleans the body, field names, numbers and headers. It finds a number with any separators, one part of a name, and encoded or reversed copies. It refuses bodies it cannot read, and addresses or credentials that hold a hidden value. | `js/guard/egress.js`, `js/guard/vault.js` |
 | Text on a screen is data. A line that gives orders to an AI is reported as a warning, not followed. | `js/risk.js`, `screen_guide.hocon` |
 
-**Limits.** Lens can miss a detail in a blurry picture, or a name with no label. Tamil and Hindi screens are read less accurately than English ones. It can misread a number, so compare amounts with your own screen. "No scam signs found" does not prove that a page is genuine. Your AI provider receives the approved text and your chat. The guard covers requests sent by the page itself, not what a partner site does in its own frame, which only ever gets text that agents wrote from tags.
+**Limits.** Lens can miss a detail in a blurry picture, or a name made of ordinary words, such as Rose Hill, with no label. It also hides some harmless words, such as brand names, until you show them. Tamil and Hindi screens are read less accurately than English ones, and only common names and names beside a label are found there. It can misread a number, so compare amounts with your own screen. "No scam signs found" does not prove that a page is genuine. Your AI provider receives the approved text and your chat. The guard does not see links, pictures, form posts, workers or what a partner site does in its own frame. The Content Security Policy in `_headers` keeps pictures, forms and workers on this site, a link opens only when you press it, and partners only get text that agents wrote from tags. An agent that rewrites a detail in a new way, such as spelling a number out in words, can get past it.
 
 ### Reuse the guard
 
@@ -86,7 +86,24 @@ vault.allow(tag, "fees.example");      // optional: let one value go to one site
 npm test                              # rules, redaction, state and fees
 npm run build && npm run test:browser # a full visit in Chrome, with a stand-in AI that tries to leak, then Tamil and Hindi screens
 node tests/browser/amounts.mjs        # how often an amount is misread
+node tests/exam/run.mjs               # a score on lines the rules were never tuned on
 ```
+
+### How good are the rules?
+
+`tests/exam/exam.json` was written on 26 December 2026, before the rules were rewritten, and no rule was changed because of it. The first run gave:
+
+| | Right |
+| --- | --- |
+| Private parts hidden on screens | 30 of 30 |
+| Private parts hidden in chat | 7 of 7 |
+| Useful words left readable | 34 of 35 |
+| Risky buttons marked as final | 13 of 16 |
+| Harmless text not marked as final | 10 of 10 |
+| Scam messages warned about | 11 of 11 |
+| Honest messages without a warning | 9 of 9 |
+
+This is a small set of English lines, written by the same team as the rules. Expect lower scores on real screens.
 
 The organisers' checker, from a copy of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web):
 

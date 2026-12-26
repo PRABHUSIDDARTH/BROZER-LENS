@@ -109,7 +109,14 @@ export class LensState extends EventTarget {
 
   safeItems() { return this.items.map((item) => ({ n: item.n, text: this.textOf(item), box: item.box })); }
 
-  assessment() { return assess(this.safeItems()); }
+  /**
+   * Buttons and warnings. The rules read the words as they are, on this device, so hiding
+   * a word never hides a danger. The result holds only the safe text.
+   */
+  assessment() {
+    const { buttons, warnings } = assess(this.items);
+    return { buttons: buttons.map((button) => ({ ...button, text: this.textOf(this.items[button.item - 1]) })), warnings };
+  }
 
   /** What the assistant gets. */
   getScreen() {
@@ -175,8 +182,10 @@ export class LensState extends EventTarget {
 
   /** Check a pasted piece of text. Shared with other sites, so it uses no page state. */
   static checkText(text, vault = new Vault()) {
-    const items = text.split(/\n+/).map((line) => line.trim()).filter(Boolean).slice(0, 80)
-      .map((line, index) => ({ n: index + 1, text: redactText(line, vault) }));
-    return { items: items.map(({ n, text: safe }) => ({ item: n, text: safe })), ...assess(items) };
+    const lines = text.split(/\n+/).map((line) => line.trim()).filter(Boolean).slice(0, 80);
+    // The second pass catches a name that a later line gave away.
+    const safe = lines.map((line) => redactText(line, vault)).map((line) => vault.scrub(line));
+    const { buttons, warnings } = assess(lines.map((line, index) => ({ n: index + 1, text: line })));
+    return { items: safe.map((line, index) => ({ item: index + 1, text: line })), buttons: buttons.map((button) => ({ ...button, text: safe[button.item - 1] })), warnings };
   }
 }

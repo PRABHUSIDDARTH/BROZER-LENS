@@ -44,16 +44,16 @@ test("does not hide a hint, a label or a far away line", () => {
 });
 
 test("hides a number it could not read well", () => {
-  assert.deepEqual(shown(read(line(10, [10, "ref"], [200, "48Z913", 22]))), ["UNCLEAR:48Z913"]);
+  assert.deepEqual(shown(read(line(10, [10, "ref"], [200, "48Z913", 22]))), ["ID:48Z913"]);
 });
 
 test("a drawn rectangle hides the words under it, once", () => {
-  const { items, marks } = read(line(10, [10, "Ask Priya at the desk"]));
-  const priya = items[0].words[1].box;
-  const added = marksUnder({ x0: priya.x0 - 2, y0: 0, x1: priya.x1 + 2, y1: 40 }, items, marks);
-  assert.deepEqual(added.map((mark) => mark.value), ["Priya"]);
-  assert.deepEqual(marksUnder({ x0: priya.x0, y0: 0, x1: priya.x1, y1: 40 }, items, added), []);
-  assert.ok(boxOf(added[0], items).x0 < priya.x0);
+  const { items, marks } = read(line(10, [10, "Ask cousin at the desk"]));
+  const cousin = items[0].words[1].box;
+  const added = marksUnder({ x0: cousin.x0 - 2, y0: 0, x1: cousin.x1 + 2, y1: 40 }, items, marks);
+  assert.deepEqual(added.map((mark) => mark.value), ["cousin"]);
+  assert.deepEqual(marksUnder({ x0: cousin.x0, y0: 0, x1: cousin.x1, y1: 40 }, items, added), []);
+  assert.ok(boxOf(added[0], items).x0 < cousin.x0);
 });
 
 test("knows which buttons cannot be undone", () => {

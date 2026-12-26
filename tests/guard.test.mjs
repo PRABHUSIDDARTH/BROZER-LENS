@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { detect, isAadhaar, isCard, isBareLabel } from "../sites/lens/js/guard/detect.js";
-import { Vault, siteMatches, valueForms } from "../sites/lens/js/guard/vault.js";
+import { Vault, siteMatches } from "../sites/lens/js/guard/vault.js";
 import { EgressGuard, redactText } from "../sites/lens/js/guard/egress.js";
 
 const kinds = (text) => detect(text).map((span) => `${span.kind}:${span.value}`);
@@ -76,7 +76,6 @@ test("catches a hidden value however it is written", () => {
   const phone = new Vault();
   phone.hide("98765 43210", "PHONE");
   assert.ok(phone.leaks("9876543210"));
-  assert.ok(valueForms("98765 43210").includes("9876543210"));
 });
 
 test("a short value is matched only as a whole word", () => {
@@ -116,7 +115,7 @@ test("the guard cleans typed messages, tool results and disguised copies", async
   });
   for (const raw of ["2341 2341 2346", "ABCDE1234F", "9876543210", btoa("98765 43210")]) assert.ok(!sent.body.includes(raw), raw);
   assert.ok(sent.body.includes("[Aadhaar number 1]"));
-  assert.equal(sent.headers.Authorization, "Bearer key");
+  assert.equal(new Headers(sent.headers).get("authorization"), "Bearer key");
   assert.ok(JSON.parse(sent.body).messages.length === 4);
 });
 

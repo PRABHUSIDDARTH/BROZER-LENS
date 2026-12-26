@@ -14,7 +14,7 @@ const make = (tag, properties = {}, ...children) => {
 
 export const lens = new LensState();
 
-// In front of every request this page makes, before the agent runtime loads.
+// In front of what this page's scripts send, before the agent runtime loads.
 new EgressGuard(lens.vault, (count) => {
   $("caught").textContent = count === 1 ? "You typed a personal detail. It was swapped for a tag before it left." : `You typed ${count} personal details. They were swapped for tags before they left.`;
   $("caught").hidden = false;
@@ -162,6 +162,8 @@ class LensView {
   }
 
   renderReview() {
+    const local = lens.items.some((item) => /[\p{Script=Tamil}\p{Script=Devanagari}]/u.test(item.text));
+    $("check-more").textContent = local ? "This screen has Tamil or Hindi text, where Lens knows only common names and names beside a label." : "";
     const top = $("lines").scrollTop;
     $("lines").replaceChildren(...lens.items.map((item) => {
       const text = make("span");

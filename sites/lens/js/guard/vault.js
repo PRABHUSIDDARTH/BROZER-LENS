@@ -4,7 +4,8 @@
 // Two ideas are adapted from browser-use (MIT, Copyright (c) 2024 Gregor Zunic; see
 // NOTICE): a value may be tied to the sites it is allowed on, and a value is also
 // recognised when it is encoded, reversed or written in another case.
-import { KIND_LABELS, visible } from "./detect.js";
+import { KIND_LABELS, TAGS, visible } from "./detect.js";
+import { PUBLIC_NAMES, isOrdinary } from "./words/known.js";
 
 /** Below this length, a value is matched only as a whole word: "12" must not eat "2012". */
 const SHORT = 5;
@@ -12,6 +13,9 @@ const SHORT = 5;
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const toBase64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
 const toHex = (text) => [...new TextEncoder().encode(text)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+const TAG = new RegExp(`(${TAGS.source})`, "u");
+const KEEP = new RegExp(`(${PUBLIC_NAMES.map(escapeRegExp).join("|")})`, "giu");
 
 /** The base64 text a value leaves inside a longer encoded string, at each byte offset. */
 function base64Cores(text) {
@@ -22,22 +26,45 @@ function base64Cores(text) {
   });
 }
 
-/** Every form of a value that must not leave: as written, compact, encoded, reversed. */
-export function valueForms(value) {
-  const forms = new Set();
+const GAP = "[^\\p{L}\\p{N}\\n]{0,3}";
+
+/**
+ * Patterns for every form of a value that must not leave: as written, in another case,
+ * with other separators, encoded, reversed, and each part of a name on its own.
+ *
+ * :return: Patterns {pattern, size, exact}. exact marks forms that cannot be ordinary text.
+ */
+export function valuePatterns(value, kind = "") {
+  const patterns = [];
+  const whole = (body) => `(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`;
+  const add = (body, { flags = "giu", exact = false, size = body.length } = {}) => patterns.push({ pattern: new RegExp(body, flags), size, exact });
+  const digits = value.replace(/\D/g, "");
+  const isNumber = digits.length >= 6 && digits.length >= value.replace(/[\s\p{P}\p{S}]/gu, "").length * 0.6;
+  const exact = isNumber || value.includes("@");
   const compact = value.replace(/[\s\-().]/g, "");
-  for (const base of new Set([value, compact])) {
+  for (const base of new Set([value, compact, isNumber ? digits : ""])) {
     if (!base) continue;
-    forms.add(base).add(base.toLowerCase()).add(base.toUpperCase());
-    forms.add(JSON.stringify(base).slice(1, -1));
+    const body = escapeRegExp(base).replace(/\s+/g, "\\s+");
+    add(base.length < SHORT || /^[\p{L}\s'’.-]+$/u.test(base) ? whole(body) : body, { exact });
+    const inJson = JSON.stringify(base).slice(1, -1);
+    if (inJson !== base) add(escapeRegExp(inJson), { exact });
     if (base.length < SHORT) continue;
-    forms.add([...base].reverse().join(""));
-    forms.add(encodeURIComponent(base)).add(encodeURIComponent(base).replace(/%20/g, "+"));
-    forms.add(toHex(base)).add(toHex(base).toUpperCase());
-    if (base.length >= 6) base64Cores(base).forEach((core) => forms.add(core).add(core.replace(/\+/g, "-").replace(/\//g, "_")));
+    add(whole(escapeRegExp([...base].reverse().join(""))), { exact });
+    const encoded = encodeURIComponent(base);
+    if (encoded !== base) for (const form of [encoded, encoded.replace(/%20/g, "+")]) add(escapeRegExp(form), { exact: true });
+    add(toHex(base), { exact: true });
+    if (base.length >= 6) for (const core of base64Cores(base)) for (const form of new Set([core, core.replace(/\+/g, "-").replace(/\//g, "_")])) add(escapeRegExp(form), { flags: "g", exact: true });
   }
-  forms.delete("");
-  return [...forms];
+  if (isNumber) {
+    // Any grouping: 98765.43210, 9876 543210, 98-76-54-32-10.
+    for (const run of [digits, [...digits].reverse().join("")]) add(`(?<!\\d)${[...run].join(GAP)}(?!\\d)`, { exact: true, size: 200 });
+    // A phone number is the same number without its country code.
+    if (kind === "PHONE" && digits.length > 10) add(`(?<!\\d)${[...digits.slice(-10)].join(GAP)}(?!\\d)`, { exact: true, size: 150 });
+  }
+  if (["NAME", "MAYBE", "MANUAL", "ADDRESS"].includes(kind)) {
+    for (const part of value.match(/[\p{L}\p{M}][\p{L}\p{M}'’]{2,}/gu) ?? []) if (!isOrdinary(part)) add(whole(escapeRegExp(part)));
+  }
+  return patterns;
 }
 
 /**
@@ -95,19 +122,29 @@ export class Vault {
 
   get size() { return this.#entries.size; }
 
-  /** Replace every hidden value, in any of its forms, with its tag. */
-  scrub(text, url = "") {
-    let result = visible(text);
-    for (const [pattern, tag] of this.#forms()) {
-      if (url && this.reveal(tag, url) !== null) continue;
-      result = result.replace(pattern, () => tag);
-    }
-    return result;
+  /**
+   * Replace every hidden value, in any of its forms, with its tag.
+   *
+   * :param exactOnly: Leave out forms that could be an ordinary word. For places where a
+   *   visitor's own word must not change how a request works, such as a field's name.
+   */
+  scrub(text, url = "", { exactOnly = false } = {}) {
+    const source = visible(text);
+    // A tag may hold a word that is hidden elsewhere, and public names are never hidden.
+    return source.split(KEEP).map((part, index) => {
+      if (index % 2) return part;
+      let result = part;
+      for (const { pattern, exact, tag } of this.#forms()) {
+        if ((exactOnly && !exact) || (url && this.reveal(tag, url) !== null)) continue;
+        result = result.split(TAG).map((piece, at) => (at % 2 ? piece : piece.replace(pattern, () => tag))).join("");
+      }
+      return result;
+    }).join("");
   }
 
   /** True when the text still holds a hidden value in any form. */
-  leaks(text, url = "") {
-    return this.scrub(text, url) !== visible(text);
+  leaks(text, url = "", options = {}) {
+    return this.scrub(text, url, options) !== visible(text);
   }
 
   /** Stop hiding one value, when the visitor uncovers it. */
@@ -128,15 +165,9 @@ export class Vault {
 
   #forms() {
     if (!this.#matcher) {
-      const forms = [];
-      for (const [tag, entry] of this.#entries) {
-        for (const form of valueForms(entry.value)) forms.push([form, tag]);
-      }
-      forms.sort((a, b) => b[0].length - a[0].length);
-      this.#matcher = forms.map(([form, tag]) => {
-        const body = escapeRegExp(form);
-        return [form.length < SHORT ? new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "gu") : new RegExp(body, "g"), tag];
-      });
+      this.#matcher = [...this.#entries]
+        .flatMap(([tag, entry]) => valuePatterns(entry.value, entry.kind).map((form) => ({ ...form, tag })))
+        .sort((a, b) => b.size - a.size);
     }
     return this.#matcher;
   }

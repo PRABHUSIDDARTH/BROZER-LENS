@@ -63,6 +63,7 @@ try {
     const lines = await page.textContent("#lines");
     for (const secret of SECRETS) assert.ok(!lines.includes(secret), secret);
     assert.match(lines, /Proceed ?to ?pay/i);
+    assert.match(await page.textContent("#review"), /Names and addresses may be missed\. Check every line\./);
     await snap("review");
   });
 
@@ -136,6 +137,26 @@ try {
     const last = JSON.stringify(asked.at(-1));
     assert.ok(!last.includes("91234 56789") && last.includes("[Phone number"), "typed phone number");
     assert.ok(await page.locator("#caught").isVisible());
+    script = [{ text: "I only saw tags." }];
+    await say("I am Priya Sharma, I live at 12 Gandhi Street. My landline is 0422-2456789");
+    await answered("I only saw tags");
+    for (const secret of ["Priya", "Sharma", "Gandhi", "2456789"]) assert.ok(!JSON.stringify(asked.at(-1)).includes(secret), secret);
+  });
+
+  await step("a script in the page cannot send a hidden number in a header, a field name or another way", async () => {
+    const from = sent.length;
+    const refused = await page.evaluate(async () => {
+      const url = "https://api.otari.ai/v1/other";
+      await fetch(url, { method: "POST", headers: { "X-Note": "98765.43210" }, body: JSON.stringify({ 9876543210: 1, n: 9876543210, metadata: { a: "9876 543210", who: "Meena" } }) });
+      await new Promise((done) => { const request = new XMLHttpRequest(); request.open("POST", url); request.onloadend = done; request.send("98-7654-3210"); });
+      navigator.sendBeacon(url, "98765/43210");
+      return fetch(`${url}?p=98765.43210`).then(() => false, () => true);
+    });
+    assert.ok(refused);
+    await page.waitForTimeout(500);
+    const posts = sent.slice(from).filter(({ method }) => method === "POST");
+    assert.equal(posts.length, 3, posts.map(({ body }) => body).join(" / "));
+    for (const { body, headers } of posts) assert.doesNotMatch(JSON.stringify(headers) + body, /98\D{0,3}765\D{0,3}4\D{0,3}3210|98-7654-3210|Meena/);
   });
 
   await step("an agent that leaks an encoded copy is still caught", async () => {
