@@ -3,7 +3,8 @@
 // It works the safe way round. Known shapes (a phone number, a PAN) and labels name what
 // they find, and then every number or word that is not clearly ordinary is hidden too. So
 // a name or a town that no rule has heard of stays hidden until the visitor uncovers it.
-import { LOCAL_NAMES, PUBLIC_NAMES, isAlsoName, isOrdinary } from "./words/known.js";
+import { spelledNumbers } from "./number-words.js";
+import { PUBLIC_NAMES, isAlsoName, isLocalName, isOrdinary } from "./words/known.js";
 
 /** What the page and the assistant call each kind of hidden detail. */
 export const KIND_LABELS = {
@@ -190,6 +191,9 @@ const ADDRESS_LINES = [
 /** Words that a person's name follows. The name may be made of ordinary words, such as Grant Rose. */
 const NAME_FOLLOWS = /(?:\b(?:mr|mrs|ms|dr|shri|smt|kumari)\.?|\b[sdwc]\/o\.?|\b(?:paid|sent|transferred|delivered|addressed|assigned|issued) to|\b(?:received|payment|request|call|message) from|\b(?:booked|paid|reviewed|approved|created|submitted|verified) by|\bmy name is|\bbeneficiary)\s*:?\s+((?:\p{Lu}[\p{L}'’]*\.?)(?:\s+\p{Lu}[\p{L}'’]*\.?){0,3})/giu;
 
+/** The same in Tamil and Hindi: after a title, "my name is" or "dear". */
+const LOCAL_NAME_FOLLOWS = /(?<![\p{L}\p{M}])(?:(?:திரு|திருமதி|செல்வி|என் பெயர்|எனது பெயர்|श्री|श्रीमती|सुश्री|कुमारी|मेरा नाम)\.?\s*:?\s+)((?!(?:க்கு|வாடிக்கையாளர|மாணவ|ग्राहक|छात्र|मान|आवेदक))[\p{Script=Tamil}\p{Script=Devanagari}\p{M}]{2,}\.?(?:\s+(?!(?:है|हूं|हूँ|ने|को|से|का|की|के|நான்|என்)(?:\s|$|।))[\p{Script=Tamil}\p{Script=Devanagari}\p{M}]{1,}\.?)?)/gu;
+
 const THIS_YEAR = new Date().getFullYear();
 const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*";
 const DATES = new RegExp(`(?<!\\d)(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-](\\d{4})|(\\d{4})[\\/.-]\\d{1,2}[\\/.-]\\d{1,2}|\\d{1,2}(?:st|nd|rd|th)?[\\s-]${MONTH}\\.?,?[\\s-](\\d{4})|${MONTH}\\.? \\d{1,2},? (\\d{4}))(?!\\d)`, "gi");
@@ -239,7 +243,7 @@ function claimNumbers(source, claim) {
 /** Words that are not ordinary, joined with the name-like words and initials around them. */
 function claimStrangeWords(source, claim, isTaken, typed) {
   for (const name of source.matchAll(/[\p{Script=Tamil}\p{Script=Devanagari}\p{M}]+/gu)) {
-    if (LOCAL_NAMES.has(name[0])) claim(name.index, name.index + name[0].length, "NAME");
+    if (isLocalName(name[0])) claim(name.index, name.index + name[0].length, "NAME");
   }
   const shielded = PUBLIC_NAMES.flatMap((name) => [...source.matchAll(new RegExp(escapeForRegExp(name), "gi"))].map((match) => [match.index, match.index + name.length]));
   const english = !typed || isMostlyEnglish(source);
@@ -350,6 +354,11 @@ export function detect(text, { typed = false } = {}) {
     if (/[\p{L}\p{N}]/u.test(value) && !prose && (separator || looksRight) && value.length <= 120) {
       claimRest(found, claim, start, start + value.length, label.kind);
     }
+  }
+  for (const { start, end, digits } of spelledNumbers(source)) if (digits.length >= 7) claim(start, end, "NUMBER");
+  for (const match of source.matchAll(LOCAL_NAME_FOLLOWS)) {
+    const start = match.index + match[0].lastIndexOf(match[1]);
+    claimRest(found, claim, start, start + match[1].length, "NAME");
   }
   claimNumbers(source, claim);
   claimStrangeWords(source, claim, isTaken, typed);

@@ -20,6 +20,10 @@ export class AssistantMount {
       const { boot } = await import("./runtime/index.js");
       const { engine } = await boot("#agent-app", { originUrl: base, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href });
       this.engine = engine;
+      // The page shows its question buttons only when there is a model to answer them.
+      const mark = () => { const state = this.needsKey() ? "off" : "on"; if (document.body.dataset.ai !== state) document.body.dataset.ai = state; };
+      mark();
+      new MutationObserver(mark).observe(document.querySelector("#agent-app"), { childList: true, subtree: true });
       this.defaultReview = engine.onActionConfirm;
       engine.onActionConfirm = (items) => this.review(items);
       const consent = engine.onConsent;

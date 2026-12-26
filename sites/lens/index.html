@@ -7,6 +7,8 @@
   <meta name="description" content="Stuck on a confusing web page? Show BROZER Lens a screenshot. Your personal details are blacked out in your browser before any AI reads a word.">
   <link rel="agent-manifest" href="agent-manifest.json">
   <link rel="icon" href="favicon.svg">
+  <link rel="manifest" href="app.webmanifest">
+  <meta name="theme-color" content="#0b6b3a">
   <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
@@ -15,102 +17,123 @@
 <body>
   <header class="top">
     <a class="mark" href="./"><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="4" width="32" height="14" rx="2.5" transform="rotate(-3 17 11)"/></svg>BROZER Lens</a>
-    <nav><a href="#how">How it stays private</a><a href="#builders">For builders</a></nav>
+    <nav><a href="#how" data-t="nav.how">How it stays private</a><a href="#builders" data-t="nav.builders">For builders</a></nav>
+    <label class="language"><span class="visually-hidden" data-t="language">Language</span><select id="page-language"><option value="en" lang="en">English</option><option value="ta" lang="ta">தமிழ்</option><option value="hi" lang="hi">हिन्दी</option></select></label>
   </header>
 
   <main>
     <section class="intro">
-      <h1 aria-label="Stuck on a web page? Show us the screen and keep your details.">Stuck on a web page? Show us the screen and keep your <button type="button" id="reveal" class="bar" aria-label="Hidden word. Press to show it" aria-pressed="false"><span>details</span></button>.</h1>
-      <p>Names, phone numbers, IDs and codes are blacked out here in your browser. You check the result, and only then does an assistant read it and tell you what to press.</p>
+      <h1 id="headline"><span data-t="h1.a">Stuck on a web page? Show us the screen and keep your </span><button type="button" id="reveal" class="bar" aria-pressed="false"><span data-t="h1.bar">details</span></button><span data-t="h1.b">.</span></h1>
+      <p data-t="intro">Names, phone numbers, IDs and codes are blacked out here in your browser. You check the result, and only then does Lens tell you what to press.</p>
     </section>
 
-    <section class="bench" data-stage="empty" id="bench" aria-label="Your screen">
+    <section class="bench" data-stage="empty" id="bench" aria-labelledby="headline">
       <div class="left">
         <div id="drop" class="drop">
           <input id="file" type="file" accept="image/*" class="visually-hidden">
-          <label for="file" class="button big">Choose a screenshot</label>
-          <p>Or paste one with Ctrl+V, or drop it here.</p>
-          <label class="language">Text on the screen is in
-            <select id="language"><option value="eng">English</option><option value="eng+tam">English and Tamil</option><option value="eng+hin">English and Hindi</option></select></label>
-          <div class="samples"><h2>Or try a made-up one</h2>
+          <label for="file" class="button big" data-t="choose">Choose a screenshot</label>
+          <button type="button" id="capture" class="outline" data-t="capture" hidden>Capture a window</button>
+          <p class="with-mouse" data-t="paste">Or paste one with Ctrl+V, or drop it here.</p>
+          <p class="with-touch" data-t="share-tip">On an Android phone, install Lens from the browser menu. Then share any screenshot straight to it.</p>
+          <label class="language"><span data-t="screen-language">Text on the screen is in</span>
+            <select id="language"><option value="eng" data-t="lang.eng">English</option><option value="eng+tam" data-t="lang.eng+tam">English and Tamil</option><option value="eng+hin" data-t="lang.eng+hin">English and Hindi</option></select></label>
+          <div class="samples"><h2 data-t="samples">Or try a made-up one</h2>
             <ul>
-              <li><button type="button" data-sample="exam-fee"><img src="samples/exam-fee.png" alt="" width="160" height="112"><span>College exam fee</span></button></li>
-              <li><button type="button" data-sample="cashback"><img src="samples/cashback.png" alt="" width="160" height="112"><span>Cashback message</span></button></li>
-              <li><button type="button" data-sample="scholarship"><img src="samples/scholarship.png" alt="" width="160" height="112"><span>Scholarship form</span></button></li>
+              <li><button type="button" data-sample="fake-fee"><img src="samples/fake-fee.png" alt="" width="160" height="112"><span data-t="sample.fake-fee">Exam fee link from a message</span></button></li>
+              <li><button type="button" data-sample="job-offer"><img src="samples/job-offer.png" alt="" width="160" height="112"><span data-t="sample.job-offer">Job offer message</span></button></li>
+              <li><button type="button" data-sample="cashback"><img src="samples/cashback.png" alt="" width="160" height="112"><span data-t="sample.cashback">Cashback message</span></button></li>
+              <li><button type="button" data-sample="exam-fee"><img src="samples/exam-fee.png" alt="" width="160" height="112"><span data-t="sample.exam-fee">College exam fee</span></button></li>
+              <li><button type="button" data-sample="scholarship"><img src="samples/scholarship.png" alt="" width="160" height="112"><span data-t="sample.scholarship">Scholarship form</span></button></li>
             </ul>
           </div>
         </div>
         <div id="viewer" class="viewer" hidden>
           <div class="sheet" id="sheet"><canvas id="picture" role="img" aria-label="Your screenshot with details blacked out"></canvas><div id="overlay" class="overlay"></div></div>
           <p class="hint" id="hint"></p>
-          <div class="tools"><button type="button" class="plain" id="save">Save the blacked-out picture</button><button type="button" class="plain" id="another">Use another screenshot</button></div>
+          <div class="tools"><button type="button" class="plain" id="save" data-t="save">Save the blacked-out picture</button><button type="button" class="plain" id="another" data-t="another">Use another screenshot</button></div>
         </div>
       </div>
 
       <div class="right">
         <p id="reading" class="reading" role="status" hidden></p>
         <section id="review" class="panel" hidden aria-labelledby="review-title">
-          <h2 id="review-title" tabindex="-1">Check what the assistant will read</h2>
-          <p class="check"><strong>Names and addresses may be missed. Check every line.</strong> <span id="check-more"></span></p>
-          <p>This text is all the assistant gets. The picture stays here. Words Lens does not know are hidden in case they are names. Press a tag to show one that is safe.</p>
+          <h2 id="review-title" tabindex="-1" data-t="review.title">Check what is hidden</h2>
+          <p class="check"><strong data-t="review.warn">Names and addresses may be missed. Check every line.</strong> <span id="check-more"></span></p>
+          <div class="actions"><button type="button" class="button big" id="approve" data-t="approve">Looks right. Tell me what to do</button></div>
           <ol id="lines" class="lines"></ol>
-          <div class="actions"><button type="button" class="button" id="approve">Let the assistant read this</button></div>
+          <p class="quiet" data-t="review.text">This text is all that is used from here on. The picture stays here. Words Lens does not know are hidden in case they are names. Press a tag to show one that is safe.</p>
         </section>
-        <section id="findings" class="panel" hidden aria-labelledby="findings-title">
-          <h2 id="findings-title" tabindex="-1">What this screen does</h2>
-          <p class="quiet" id="findings-note"></p>
+        <section id="findings" class="panel answer" hidden aria-labelledby="findings-title">
+          <h2 id="findings-title" tabindex="-1"></h2>
+          <ul id="say" class="say"></ul>
+          <button type="button" id="listen" class="outline" hidden></button>
+          <h3 data-t="now">What to do now</h3>
+          <ol id="next" class="next"></ol>
+          <div id="other-sites"></div>
+          <div id="other-answer" class="other-answer" role="status" hidden></div>
+          <h3 id="warnings-title" data-t="warnings">Warning signs</h3>
           <ul id="warnings" class="warnings"></ul>
+          <h3 id="buttons-title" data-t="buttons">What each button does</h3>
           <ul id="buttons" class="buttons"></ul>
-          <button type="button" class="plain" id="take-back">Change what is hidden</button>
+          <p class="quiet" data-t="rules-note">Found by fixed rules on this page, without AI. Lens cannot tell you that a page is genuine.</p>
+          <button type="button" class="plain" id="take-back" data-t="change">Change what is hidden</button>
         </section>
         <section id="steps" class="panel" hidden aria-labelledby="steps-title">
           <h2 id="steps-title"></h2><ol id="step-list"></ol>
-          <button type="button" class="plain" id="remove-steps">Remove the steps</button>
+          <button type="button" class="plain" id="remove-steps" data-t="remove-steps">Remove the steps</button>
         </section>
         <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-          <h2 id="assistant-heading">Ask about it</h2>
+          <h2 id="assistant-heading" data-t="ask.title">Ask about it</h2>
           <p id="assistant-status" role="status">Connecting the assistant. If this stays, the rest of the page still works.</p>
           <div class="asks" id="asks">
-            <button type="button">What does this screen want from me?</button>
-            <button type="button">Is anything here suspicious?</button>
-            <button type="button" id="ask-college" hidden>Ask the college for the official steps</button>
+            <button type="button" data-t="ask.want">What does this screen want from me?</button>
+            <button type="button" data-t="ask.bad">Is anything here suspicious?</button>
+            <button type="button" id="ask-college" data-t="ask.college" hidden>Ask the college for the official steps</button>
           </div>
           <p id="caught" class="caught" role="status" hidden></p>
-          <div id="agent-app">
+          <div id="agent-app" lang="en">
             <div data-ns-slot="header"></div>
             <div data-ns-slot="chat"></div>
             <div data-ns-slot="settings"></div>
             <details class="behind"><summary>Agents at work</summary><div data-ns-slot="agents"></div></details>
           </div>
-          <button type="button" class="plain" id="clear">Clear everything</button>
+          <button type="button" class="plain" id="clear" data-t="clear">Clear everything</button>
         </section>
       </div>
     </section>
 
     <section id="how" class="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it stays private</h2>
+      <h2 id="how-title" data-t="nav.how">How it stays private</h2>
       <dl>
-        <dt>The picture never leaves your device</dt>
-        <dd>A text reader runs inside this page. The assistant gets text, never the image.</dd>
-        <dt>You see the exact text first</dt>
-        <dd>Every blacked-out detail becomes a tag such as “[Phone number 1]”. Any word it does not know is hidden too, in case it is a name or a town. Drag over anything it missed. If you change what is hidden, you approve again.</dd>
-        <dt>A last check on the way out</dt>
-        <dd>Whatever you type, and whatever an agent writes, is searched for your hidden details before this page’s code sends it to your AI provider. It looks for part of a name, a number split up in another way, and encoded or backwards copies.</dd>
-        <dt>What it cannot promise</dt>
-        <dd>It can miss a detail in a blurry picture, or a name that is also an ordinary word, such as Rose. On Tamil and Hindi screens it knows only common names and names beside a label, so check those with more care. That is why nothing goes out until you have looked. It can also misread a number, so check any amount on your own screen before you pay.</dd>
+        <dt data-t="how.1.t">The picture never leaves your device</dt>
+        <dd data-t="how.1.d">A text reader runs inside this page. Only text is used after that, never the image.</dd>
+        <dt data-t="how.2.t">You see the exact text first</dt>
+        <dd data-t="how.2.d">Every blacked-out detail becomes a tag such as “[Phone number 1]”. Any word Lens does not know is hidden too, in case it is a name or a town. Drag over anything it missed. If you change what is hidden, you approve again.</dd>
+        <dt data-t="how.3.t">Without an AI key, nothing is sent at all</dt>
+        <dd data-t="how.3.d">The answer, the warnings and the button list come from rules inside this page. Another site is asked only after you agree to the exact words.</dd>
+        <dt data-t="how.4.t">With an AI key, a last check on the way out</dt>
+        <dd data-t="how.4.d">Whatever you type, and whatever an agent writes, is searched for your hidden details before this page’s code sends it to your AI provider. It looks for part of a name, a number split up or spelled out, and encoded or backwards copies.</dd>
+        <dt data-t="how.5.t">What it cannot promise</dt>
+        <dd data-t="how.5.d">It can miss a detail in a blurry picture, or a name that is also an ordinary word. On Tamil and Hindi screens it knows only common names and names beside a label. It can misread a number, so check any amount on your own screen before you pay.</dd>
       </dl>
     </section>
 
-    <section id="builders" class="how" aria-labelledby="builders-title">
+    <section id="builders" class="how" lang="en" aria-labelledby="builders-title">
       <h2 id="builders-title">For builders</h2>
       <p>Lens is an open agentic website. Its agents are described in a public file, run in your browser on the AI provider you choose, and can be called by other sites.</p>
       <dl>
         <dt>Call it from your site</dt>
         <dd>Add <code>__LENS_ORIGIN__/screen_guide</code> to an agent’s tools. It checks a button or message for you and shares one read, <code>check_text</code>, with every site.</dd>
-        <dt>Reuse the guard</dt>
-        <dd>The folder <a href="js/guard/egress.js">js/guard</a> has no dependencies. It finds personal details, swaps them for tags, and checks what the page’s own scripts send by fetch, XMLHttpRequest, beacon, WebSocket and EventSource. It does not see links, pictures, forms, frames or workers, so use it with a strict Content Security Policy.</dd>
+        <dt>Put the guard on your site</dt>
+        <dd>It has no dependencies, and our <a href="__PORTAL_ORIGIN__/">demo college</a> runs it too. Load it before the agent runtime:
+<pre><code>import { installGuard } from "__LENS_ORIGIN__/js/guard/index.js";
+const vault = installGuard();
+vault.hide("98765 43210", "PHONE"); // agents now see [Phone number 1]</code></pre>
+          It checks what the page’s own scripts send by fetch, XMLHttpRequest, beacon, WebSocket and EventSource. It does not see links, pictures, forms, frames or workers, so use it with a strict Content Security Policy. Copy the <a href="https://github.com/PRABHUSIDDARTH/BROZER-LENS/tree/main/sites/lens/js/guard">folder</a> if you want to pin a version.</dd>
+        <dt>Sites it works with</dt>
+        <dd>The demo portal <a href="__PORTAL_ORIGIN__/" id="portal-link">Kaveri Valley College</a>, and <a href="https://nijama.tnjobs.site/">Nijama</a>, a job-scam checker for Tamil Nadu that another team runs. Lens can ask both without an AI key, through the action bridges they publish, or through its agents.</dd>
         <dt>Public files</dt>
-        <dd><a href="agent-manifest.json">Manifest</a>, <a href="screen_guide.network.json">agent network</a>, and the demo portal it can ask, <a href="__PORTAL_ORIGIN__/" id="portal-link">Kaveri Valley College</a>.</dd>
+        <dd><a href="agent-manifest.json">Manifest</a> and <a href="screen_guide.network.json">agent network</a>.</dd>
       </dl>
     </section>
   </main>

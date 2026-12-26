@@ -5,6 +5,7 @@
 // NOTICE): a value may be tied to the sites it is allowed on, and a value is also
 // recognised when it is encoded, reversed or written in another case.
 import { KIND_LABELS, TAGS, visible } from "./detect.js";
+import { spelledNumbers } from "./number-words.js";
 import { PUBLIC_NAMES, isOrdinary } from "./words/known.js";
 
 /** Below this length, a value is matched only as a whole word: "12" must not eat "2012". */
@@ -133,13 +134,29 @@ export class Vault {
     // A tag may hold a word that is hidden elsewhere, and public names are never hidden.
     return source.split(KEEP).map((part, index) => {
       if (index % 2) return part;
-      let result = part;
+      let result = this.#scrubSpelled(part, url);
       for (const { pattern, exact, tag } of this.#forms()) {
         if ((exactOnly && !exact) || (url && this.reveal(tag, url) !== null)) continue;
         result = result.split(TAG).map((piece, at) => (at % 2 ? piece : piece.replace(pattern, () => tag))).join("");
       }
       return result;
     }).join("");
+  }
+
+  /** Replace a hidden number that is written out in words, whole or in a long part. */
+  #scrubSpelled(text, url) {
+    let result = "";
+    let from = 0;
+    for (const { start, end, digits } of spelledNumbers(text)) {
+      const hit = [...this.#entries].find(([tag, { value }]) => {
+        const hidden = value.replace(/\D/g, "");
+        return hidden.length >= 4 && (digits.includes(hidden) || (digits.length >= 5 && hidden.includes(digits))) && !(url && this.reveal(tag, url) !== null);
+      });
+      if (!hit) continue;
+      result += text.slice(from, start) + hit[0];
+      from = end;
+    }
+    return result + text.slice(from);
   }
 
   /** True when the text still holds a hidden value in any form. */

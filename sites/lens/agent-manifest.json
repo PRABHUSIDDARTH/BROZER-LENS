@@ -14,6 +14,7 @@
         "What happens if I press Pay?",
         "Is anything on this screen suspicious?",
         "Ask the college for the official steps.",
+        "Is this job offer real? Ask Nijama.",
         "Press the button for me."
       ]
     }
@@ -24,7 +25,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "__PORTAL_ORIGIN__"
+    "__PORTAL_ORIGIN__",
+    "https://nijama.tnjobs.site"
   ],
   "peer_policy": {
     "mode": "closed",

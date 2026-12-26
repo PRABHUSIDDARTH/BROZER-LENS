@@ -20,7 +20,8 @@ const EXCEPT = /\b(?:except|unless|other than|only (?:with|to)|apart from|but on
  * :param verbs: A pattern source such as "share|tell|send".
  */
 export function asksInEnglish(clause, verbs) {
-  const found = [...clause.matchAll(new RegExp(`\\b(?:${verbs})\\b`, "gi"))];
+  // "By message" and "on WhatsApp" name a way, not an action.
+  const found = [...clause.matchAll(new RegExp(`\\b(?:${verbs})\\b`, "gi"))].filter((match) => !/\b(?:by|on|via|over|through|in|a|an|the|this|any|phone or|call or|sms or|email or)\s+$/i.test(clause.slice(0, match.index)));
   if (!found.length) return false;
   if (EXCEPT.test(clause)) return true;
   let cancelled = false;

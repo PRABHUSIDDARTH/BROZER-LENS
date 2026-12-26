@@ -5,6 +5,8 @@ import { redactText } from "./guard/egress.js";
 import { KIND_LABELS } from "./guard/detect.js";
 import { toItems, markDetails, marksUnder } from "./layout.js";
 import { assess } from "./risk.js";
+import { briefOf, isJobOffer } from "./brief.js";
+import { papersIn } from "./fee-check.js";
 
 const MAX_ITEMS = 220;
 const refuse = (reason) => ({ ok: false, reason });
@@ -40,6 +42,8 @@ export class LensState extends EventTarget {
     this.loaded = true;
     this.items = toItems(lines).slice(0, MAX_ITEMS);
     this.marks = markDetails(this.items);
+    // The pay in a job offer is the offer's, not the visitor's, and it helps to judge the offer.
+    if (isJobOffer(this.items)) this.marks = this.marks.filter((mark) => mark.kind !== "MONEY");
     this.#syncVault();
     this.#changed();
   }
@@ -118,15 +122,38 @@ export class LensState extends EventTarget {
     return { buttons: buttons.map((button) => ({ ...button, text: this.textOf(this.items[button.item - 1]) })), warnings };
   }
 
+  /**
+   * The plain answer without AI: what the screen wants and what to do next. An amount or a
+   * button's words that hold a hidden detail are replaced like everything else.
+   */
+  brief() {
+    const brief = briefOf(this.items, assess(this.items));
+    const safe = (line) => ({
+      ...line,
+      ...(line.amount ? { amount: this.vault.scrub(line.amount) } : {}),
+      ...(line.button ? { button: this.textOf(this.items[line.button - 1]) } : {}),
+    });
+    return { ...brief, say: brief.say.map(safe), next: brief.next.map(safe) };
+  }
+
+  /** Which other sites could help with this screen, and what they would be asked. */
+  otherSites() {
+    const sites = [];
+    if (this.items.some((item) => /kaveri valley/i.test(item.text))) sites.push({ site: "college", papers: papersIn(this.items) });
+    if (isJobOffer(this.items)) sites.push({ site: "nijama", text: this.safeItems().map(({ text }) => text).join("\n").slice(0, 6000) });
+    return sites;
+  }
+
   /** What the assistant gets. */
   getScreen() {
     if (!this.loaded) return { status: "no_screen", tell: "There is no screenshot yet. Ask the visitor to add one or pick a sample on this page." };
     if (!this.approved) return { status: "waiting_for_visitor", tell: "The visitor is still checking what to hide. Ask them to press 'Let the assistant read this'." };
     const { buttons, warnings } = this.assessment();
+    const { purpose, amount, deadline } = this.brief();
     return {
       status: "ready", version: this.version,
       items: this.safeItems().map(({ n, text }) => ({ item: n, text })),
-      buttons, warnings,
+      purpose, amount: amount && { item: amount.item, text: this.vault.scrub(amount.text) }, lastDate: deadline, buttons, warnings,
       hidden: [...new Set(this.marks.map((mark) => KIND_LABELS[mark.kind]))],
       markedByReviewer: this.flags, steps: this.steps, pointingAt: this.pointer,
     };

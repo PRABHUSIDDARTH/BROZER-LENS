@@ -100,7 +100,9 @@ try {
   await step("with no key, the page's own rules still explain the screen", async () => {
     await page.click("#approve");
     assert.match(await page.textContent("#buttons"), /Cannot be undone/);
-    assert.match(await page.textContent("#warnings"), /money will not come back/);
+    assert.match(await page.textContent("#findings-title"), /wants you to pay Rs\. 1,450/);
+    assert.match(await page.textContent("#say"), /last date is 25 January 2027.*money will not come back/is);
+    assert.equal(sent.filter(({ url }) => !url.startsWith(LENS)).length, 0, "nothing left for another site");
     await snap("ready");
   });
 

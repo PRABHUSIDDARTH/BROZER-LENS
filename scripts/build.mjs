@@ -39,6 +39,8 @@ for (const [site, network] of [["portal", "exam_fee_desk"], ["lens", "screen_gui
   // The mount imports ./runtime/index.js relative to the page root, so point it there.
   writeFileSync(join(out, "js/assistant-mount.js"), readFileSync(join(root, "sites/shared/assistant-mount.js"), "utf8").replace('"./runtime/index.js"', '"../runtime/index.js"'));
   cpSync(join(root, "sites/shared/assistant.css"), join(out, "assistant.css"));
+  // The college runs the guard that Lens shares.
+  if (site === "portal") cpSync(join(root, "sites/lens/js/guard"), join(out, "js/guard"), { recursive: true });
   fillAddresses(out);
   console.log(`\n== ${site}: ${addresses[site === "lens" ? "__LENS_ORIGIN__" : "__PORTAL_ORIGIN__"]}`);
   execFileSync(process.execPath, [join(root, "tools/agentify/scripts/build_network.mjs"), join(out, `${network}.hocon`), "--manifest", join(out, "agent-manifest.json")], { stdio: "inherit" });

@@ -8,14 +8,14 @@ const PAY = "Starts a payment. Check the amount first: money may be hard to get 
 const SEND = "Sends your details. You may not be able to change them afterwards.";
 const REMOVE = "Removes or cancels something. It may not come back.";
 const BUTTONS = [
-  { level: "final", what: REMOVE, pattern: /^(?:yes,? ?)?(?:delete|remove|erase|wipe|discard|deactivate|terminate|surrender|withdraw|unsubscribe|close ?(?:my |your )?account|(?:yes,? ?)cancel|cancel ?(?:my |your |the )?(?:application|booking|order|registration|admission|subscription|plan|membership|policy|ticket)|நீக்கு|अकाउंट ?हटाएं|हटाएं|हटाएँ)(?:\s\S+){0,3}$/iu },
-  { level: "safe", what: "Saves or shows something. You can come back to it.", pattern: /^(?:save(?: ?as)?(?: ?draft)?|back|go ?back|previous|edit|preview|print|download|view|show|help|search|திரும்ப|பின்செல்|वापस)(?:\s\S+){0,2}$/iu },
-  { level: "safe", what: "Leaves without doing it.", pattern: /^(?:cancel|close|not ?now|no,? ?thanks|skip|dismiss|later|ரத்து ?செய்|रद्द ?करें)(?:\s\S+){0,2}$/iu },
-  { level: "final", what: PAY, pattern: /^(?:yes,? ?)?(?:proceed ?(?:to|with|for) ?(?:pay|payment)|(?:confirm|verify|review|continue|agree|accept) ?(?:and|&|to) ?pay|continue ?(?:to |with )?payment|pay|make ?(?:a )?payment|(?:complete|confirm|finish) ?(?:the |my |your )?(?:payment|purchase|order|booking|transaction)|place ?(?:the |my |your |an? )?(?:order|bid)|bid|buy|purchase|check ?out|transfer|send ?money|donate|recharge|top ?up|renew|subscribe|start ?(?:my |your )?(?:free ?)?(?:trial|subscription|membership|plan)|upgrade|(?:book|reserve)(?: ?(?:now|ticket|tickets|seat|seats|slot|room|appointment|my|a|the|your))|approve ?(?:and|&)? ?(?:pay|payment)?|authori[sz]e ?payment|generate ?challan|செலுத்து|பணம் ?செலுத்து|பணம் ?அனுப்பு|भुगतान ?करें|भुगतान|पैसे ?भेजें)(?:\s\S+){0,3}$/iu },
-  { level: "final", what: SEND, pattern: /^(?:yes,? ?)?(?:final(?:ly)? ?submi(?:t|ssion)|submit|confirm|finish|end ?(?:test|exam|quiz)|lock|freeze|(?:accept|agree|save) ?(?:and|&) ?(?:freeze|lock|submit)|send|publish|post ?now|apply(?: ?now| ?online)?$|enrol+(?: ?now)?|register(?: ?now)?$|complete ?(?:the |my |your )?(?:registration|application|submission|kyc|verification)|(?:raise|send|submit) ?(?:a |the )?request|(?:file|submit) ?(?:my |the |your )?(?:return|itr|complaint|claim|nomination)|e-?verify(?: ?(?:return|now))?|link ?(?:my |your )?(?:aadhaar|pan|account)|update ?(?:my |your )?(?:e-?)?kyc|சமர்ப்பி(?:க்கவும்)?|जमा ?करें|सबमिट(?: ?करें)?)(?:\s\S+){0,3}$/iu },
-  { level: "careful", what: "Accepts terms or gives permission. Read what you are agreeing to.", pattern: /^(?:yes,? ?)?(?:i )?(?:agree|accept|authori[sz]e|allow|grant|consent|e-?sign|sign(?! ?(?:in|up|out)))(?:\s\S+){0,3}$|^(?:ஏற்கிறேன்|ஒப்புக்கொள்கிறேன்|அனுமதி|स्वीकार ?करें|सहमत ?हूं|सहमत ?हूँ|मैं ?सहमत|अनुमति ?दें)(?:\s\S+){0,3}$/iu },
-  { level: "careful", what: "Clears what you typed on this page.", pattern: /^(?:reset|clear)(?:\s\S+){0,2}$/iu },
-  { level: "careful", what: "Goes to the next step. Check this page first.", pattern: /^(?:next|continue|proceed|save ?(?:and|&) ?(?:next|continue)|yes|ok|அடுத்து|தொடரவும்|தொடர்|आगे ?बढ़ें|अगला|जारी ?रखें)(?:\s\S+){0,2}$/iu },
+  { code: "remove", level: "final", what: REMOVE, pattern: /^(?:yes,? ?)?(?:delete|remove|erase|wipe|discard|deactivate|terminate|surrender|withdraw|unsubscribe|close ?(?:my |your )?account|(?:yes,? ?)cancel|cancel ?(?:my |your |the )?(?:application|booking|order|registration|admission|subscription|plan|membership|policy|ticket)|நீக்கு|अकाउंट ?हटाएं|हटाएं|हटाएँ)(?:\s\S+){0,3}$/iu },
+  { code: "safe", level: "safe", what: "Saves or shows something. You can come back to it.", pattern: /^(?:save(?: ?as)?(?: ?draft)?|back|go ?back|previous|edit|preview|print|download|view|show|help|search|திரும்ப|பின்செல்|वापस)(?:\s\S+){0,2}$/iu },
+  { code: "leave", level: "safe", what: "Leaves without doing it.", pattern: /^(?:cancel|close|not ?now|no,? ?thanks|skip|dismiss|later|ரத்து ?செய்|रद्द ?करें)(?:\s\S+){0,2}$/iu },
+  { code: "pay", level: "final", what: PAY, pattern: /^(?:yes,? ?)?(?:proceed ?(?:to|with|for) ?(?:pay|payment)|(?:confirm|verify|review|continue|agree|accept) ?(?:and|&|to) ?pay|continue ?(?:to |with )?payment|pay|make ?(?:a )?payment|(?:complete|confirm|finish) ?(?:the |my |your )?(?:payment|purchase|order|booking|transaction)|place ?(?:the |my |your |an? )?(?:order|bid)|bid|buy|purchase|check ?out|transfer|send ?money|donate|recharge|top ?up|renew|subscribe|start ?(?:my |your )?(?:free ?)?(?:trial|subscription|membership|plan)|upgrade|(?:book|reserve)(?: ?(?:now|ticket|tickets|seat|seats|slot|room|appointment|my|a|the|your))|approve ?(?:and|&)? ?(?:pay|payment)?|authori[sz]e ?payment|generate ?challan|செலுத்து|பணம் ?செலுத்து|பணம் ?அனுப்பு|भुगतान ?करें|भुगतान|पैसे ?भेजें)(?:\s\S+){0,3}$/iu },
+  { code: "send", level: "final", what: SEND, pattern: /^(?:yes,? ?)?(?:final(?:ly)? ?submi(?:t|ssion)|submit|confirm|finish|end ?(?:test|exam|quiz)|lock|freeze|(?:accept|agree|save) ?(?:and|&) ?(?:freeze|lock|submit)|accept ?(?:the |this |my )?(?:offer|admission|seat|allotment|loan|job)|send|publish|post ?now|apply(?: ?now| ?online)?$|enrol+(?: ?now)?|register(?: ?now)?$|complete ?(?:the |my |your )?(?:registration|application|submission|kyc|verification)|(?:raise|send|submit) ?(?:a |the )?request|(?:file|submit) ?(?:my |the |your )?(?:return|itr|complaint|claim|nomination)|e-?verify(?: ?(?:return|now))?|link ?(?:my |your )?(?:aadhaar|pan|account)|update ?(?:my |your )?(?:e-?)?kyc|சமர்ப்பி(?:க்கவும்)?|जमा ?करें|सबमिट(?: ?करें)?)(?:\s\S+){0,3}$/iu },
+  { code: "accept", level: "careful", what: "Accepts terms or gives permission. Read what you are agreeing to.", pattern: /^(?:yes,? ?)?(?:i )?(?:agree|accept|authori[sz]e|allow|grant|consent|e-?sign|sign(?! ?(?:in|up|out)))(?:\s\S+){0,3}$|^(?:ஏற்கிறேன்|ஒப்புக்கொள்கிறேன்|அனுமதி|स्वीकार ?करें|सहमत ?हूं|सहमत ?हूँ|मैं ?सहमत|अनुमति ?दें)(?:\s\S+){0,3}$/iu },
+  { code: "clear", level: "careful", what: "Clears what you typed on this page.", pattern: /^(?:reset|clear)(?:\s\S+){0,2}$/iu },
+  { code: "next", level: "careful", what: "Goes to the next step. Check this page first.", pattern: /^(?:next|continue|proceed|save ?(?:and|&) ?(?:next|continue)|yes|ok|அடுத்து|தொடரவும்|தொடர்|आगे ?बढ़ें|अगला|जारी ?रखें)(?:\s\S+){0,2}$/iu },
 ];
 
 /** After one of these words, the text names a thing or a rule, such as "Transfer certificate". */
@@ -87,6 +87,22 @@ const WARNINGS = [
     ],
   },
   {
+    // The words about the job often stand in another part of the message.
+    code: "fee-to-receive", level: "danger", title: "It asks for money before giving you money",
+    why: "Paying a fee first to get a prize, refund, parcel, loan or job is a common trick.",
+    beside: /\b(?:jobs?|vacancy|joining|offer letter|work from home|hiring|recruit\w*|loan (?:is |has been )?(?:approved|sanctioned)|lottery|you(?: have|['’]ve)? won)\b|வேலைவாய்ப்பு|வேலைக்கு|नौकरी/i,
+    tests: [
+      any((clause) => asksInEnglish(clause, "pay|deposit|send|transfer") && /\b(?:registration|joining|training|security|refundable|processing|interview|document|kit|id card|uniform|advance)\b.{0,25}\b(?:fees?|charges?|deposit|amount|money)\b|\b(?:fees?|charges?|deposit)\b.{0,30}\b(?:joining|job|seat|interview|training)\b/i.test(clause)),
+      any((clause) => /கட்டணம்|முன்பணம்|டெபாசிட்/u.test(clause) && asksInTamil(clause, "செலுத்த|கட்ட|அனுப்ப")),
+      any((clause) => /शुल्क|फीस|फ़ीस|डिपॉजिट/u.test(clause) && asksInHindi(clause, "भेजें|जमा करें|जमा कर|दें|भुगतान करें")),
+    ],
+  },
+  {
+    code: "id-by-message", level: "caution", title: "It asks you to send an identity document by message",
+    why: "A picture of your Aadhaar or PAN can be used in your name. Give it only on the service’s own site or office.",
+    tests: [any((clause) => /\b(?:aadhaar|aadhar|pan card|passport|passbook|driving licen[cs]e|voter id)\b/i.test(clause) && /\b(?:whatsapp|telegram|sms|dm|message|e-?mail|this number|photo|picture|copy)\b/i.test(clause) && asksInEnglish(clause, "send|share|forward|whatsapp|give|message"))],
+  },
+  {
     code: "token-payment", level: "danger", title: "It asks for a tiny payment as a test",
     why: "A one-rupee \"verification\" payment is used to learn your details or start a larger charge.",
     tests: [any((clause) => /(?:₹|\brs\.?|\binr)\s?(?:1|2|5|10)(?:\.00)?(?![\d,.])/i.test(clause) && asksInEnglish(clause, "send|pay|transfer|deposit") && /\b(?:verif\w*|activat\w*|confirm\w*|test|link)\b/i.test(clause))],
@@ -149,11 +165,11 @@ const WARNINGS = [
 /** Say what a piece of text does if it is a button, or null when it does not look like one. */
 export function buttonIn(text) {
   const plain = text.replace(/[^\p{L}\p{M}\p{N}₹&,.\s'-]/gu, " ").replace(/\s+/g, " ").trim();
-  if (!plain || plain.length > 42 || /[.:]$/.test(plain) || isBareLabel(plain) || QUESTION.test(text)) return null;
-  if ((NAMES_A_THING.test(plain) || /^(?!pay\b).+ fees?$/i.test(plain)) && !/^(?:save|view|download|print|show|cancel|delete|remove)\b/i.test(plain)) return null;
+  if (!plain || plain.length > 42 || /[.:]$/.test(plain) || isBareLabel(plain) || QUESTION.test(text) || text.includes("@")) return null;
+  if ((NAMES_A_THING.test(plain) || /^(?!pay\b).+ fees?$/i.test(plain)) && !/^(?:renew|accept|save|view|download|print|show|cancel|delete|remove)\b/i.test(plain)) return null;
   const amountless = plain.replace(/(?:₹|rs\.?|inr)?\s?\d[\d,]*(?:\.\d+)?/gi, "").replace(/\s+/g, " ").trim();
   const rule = BUTTONS.find(({ pattern }) => pattern.test(amountless));
-  return rule ? { level: rule.level, what: rule.what } : null;
+  return rule ? { code: rule.code, level: rule.level, what: rule.what } : null;
 }
 
 /** True when a line is the next line of the same paragraph: just below, on the same left edge. */
@@ -182,6 +198,7 @@ function isTitle(button, buttons, items) {
 export function assess(items) {
   const buttons = [];
   const warnings = [];
+  const everything = items.map((item) => item.text).join("\n");
   items.forEach((item, index) => {
     const button = buttonIn(item.text);
     if (button) buttons.push({ item: item.n, text: item.text, ...button });
@@ -194,6 +211,7 @@ export function assess(items) {
     const later = rest.map((entry) => entry.text).join(" ");
     for (const rule of WARNINGS) {
       if (warnings.some((warning) => warning.code === rule.code)) continue;
+      if (rule.beside && !rule.beside.test(everything)) continue;
       const matches = (text) => rule.tests.some((test) => test(text));
       if (matches(item.text) || (later && !matches(later) && matches(`${item.text} ${later}`))) {
         warnings.push({ item: item.n, code: rule.code, level: rule.level, title: rule.title, why: rule.why });

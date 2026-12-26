@@ -47,7 +47,7 @@ test("real safety advice raises no warning", () => {
   for (const text of [
     "Never share your OTP with anyone", "Do not share or tell anyone your PIN", "We will never ask you to share your OTP", "Our staff will never call you and ask you to share your OTP",
     "Do not, under any circumstances, share your OTP", "You do not need a UPI PIN to receive money", "A UPI PIN is not needed to receive money", "Never enter your UPI PIN to receive money",
-    "Enter the OTP sent to your phone", "Enter your UPI PIN to pay ₹1,650", "OTP ஐ யாருடனும் பகிர வேண்டாம்", "OTP ஐ யாரிடமும் பகிராதீர்கள்", "अपना ओटीपी किसी को न बताएं", "अपना ओटीपी किसी के साथ साझा न करें",
+    "Never share your OTP by message or WhatsApp", "Do not give your OTP on a call or by SMS", "Enter the OTP sent to your phone", "Enter your UPI PIN to pay ₹1,650", "OTP ஐ யாருடனும் பகிர வேண்டாம்", "OTP ஐ யாரிடமும் பகிராதீர்கள்", "अपना ओटीपी किसी को न बताएं", "अपना ओटीपी किसी के साथ साझा न करें",
     "Pay the exam fee to get your hall ticket", "Your session has expired. Please log in again", "Refunds take 5 working days",
   ]) assert.deepEqual(codes(text), [], text);
 });
@@ -122,4 +122,36 @@ test("the guard also stands in front of the other ways to send", async () => {
   assert.doesNotMatch(log.join("|"), PHONE);
   assert.throws(() => new scope.WebSocket("wss://x.example/?p=9876543210"), /address/);
   assert.throws(() => new scope.EventSource("https://x.example/9876543210"), /address/);
+});
+
+test("a number spelled out in words is caught", () => {
+  const vault = new Vault();
+  vault.hide("98765 43210", "PHONE");
+  for (const text of ["nine eight seven six five four three two one zero", "Nine, eight, seven, six, five, four, three, two, one, oh", "nine-eight-seven-six-five", "98765 four three two one zero", "ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்யம்", "नौ आठ सात छह पांच चार तीन दो एक शून्य"]) {
+    assert.ok(vault.scrub(`it is ${text}`).includes("[Phone number 1]"), text);
+  }
+  assert.equal(redactText("call nine eight four double zero one two three four five", new Vault(), { typed: true }), "call [Long number 1]");
+  for (const text of ["one or two papers", "step one, step two, step three", "Pay in three to five days"]) assert.equal(vault.scrub(text), text);
+});
+
+test("Tamil and Hindi names are found without a label, and other words are not", () => {
+  for (const [text, secret] of [["அருணுக்கு பணம் அனுப்பு", "அருண"], ["பிரியாவின் கணக்கு", "பிரியா"], ["என் பெயர் யாழிசை", "யாழிசை"], ["திரு. இளம்பரிதி", "இளம்பரிதி"], ["मेरा नाम अथर्व है", "अथर्व"], ["श्रीमती कनकलता", "कनकलता"], ["संदीप तिवारी", "संदीप"]]) {
+    assert.ok(!hidden(text).includes(secret), `${text} gave ${hidden(text)}`);
+  }
+  for (const text of ["காலை 10 மணிக்கு தேர்வு", "கடைசி தேதி 25 ஜனவரி 2027", "பணம் செலுத்து", "விண்ணப்பப் படிவம்", "अंतिम तिथि 25 जनवरी 2027", "विकास मंत्रालय", "आवेदन जमा करें", "திரும்பச் செல்"]) assert.equal(hidden(text), text);
+});
+
+test("the buttons the first exam missed", () => {
+  const level = (text) => assess([{ n: 1, text }]).buttons[0]?.level;
+  assert.equal(level("Renew Policy"), "final");
+  assert.equal(level("Accept Offer"), "final");
+  assert.equal(level("Allow Access"), "careful");
+  assert.ok(!hidden("Rose Hill").includes("Rose"));
+});
+
+test("a joining fee and an identity photo are caught when the job stands elsewhere in the message", () => {
+  const read = (...texts) => assess(texts.map((text, index) => ({ n: index + 1, text }))).warnings.map(({ code }) => code);
+  assert.deepEqual(read("You are selected for a packing job.", "Salary Rs. 28,000 per month.", "Pay a registration fee of Rs. 1,500 today to confirm your joining.", "Send your Aadhaar photo on WhatsApp."), ["fee-to-receive", "id-by-message"]);
+  assert.deepEqual(read("Semester 5 exam", "Pay the registration fee before the last date."), []);
+  assert.deepEqual(read("Job openings", "We never ask you to pay a registration fee.", "Never send your Aadhaar photo on WhatsApp."), []);
 });

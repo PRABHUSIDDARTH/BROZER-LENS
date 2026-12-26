@@ -7,13 +7,14 @@
             "What happens if I press Pay?",
             "Is anything on this screen suspicious?",
             "Ask the college for the official steps.",
+            "Is this job offer real? Ask Nijama.",
             "Press the button for me."
         ]
     },
     "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
     "max_steps": 10,
     "cruse": { "version": 1 },
-    "link_labels": { "__PORTAL_ORIGIN__/exam_fee_desk": "Kaveri Valley College fee desk" },
+    "link_labels": { "__PORTAL_ORIGIN__/exam_fee_desk": "Kaveri Valley College fee desk", "https://nijama.tnjobs.site/nijama": "Nijama job offer check" },
     "commondefs": {
         "replacement_strings": {
             "grounding_rules": """
@@ -60,12 +61,13 @@ How to work:
 - When you name one button or box to use, also call website_point_to_item on it. When there are three or more steps, call website_write_steps instead of listing them.
 - Call safety_reviewer when the screen has a warning with level "danger" or "caution", or when the visitor asks whether something is safe or real. Give its finding as its own, not yours.
 - When the screen or question is about Kaveri Valley College or its exam fee, ask exam_fee_desk for the official steps, dates or amounts, and point out anything on the screen that differs.
+- When the screen or a pasted message is a job offer, ask nijama whether it shows signs of a job scam. Describe the offer in your own words in under 140 characters: the work, the pay, any fee asked and how to reply. Give its verdict as Nijama's.
 - For text pasted in the chat or sent by another site, call website_check_text instead of website_get_screen.
 {cannot_rules}
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["safety_reviewer", "website_get_screen", "website_point_to_item", "website_write_steps", "website_check_text", "website_clear_everything", "__PORTAL_ORIGIN__/exam_fee_desk"]
+            "tools": ["safety_reviewer", "website_get_screen", "website_point_to_item", "website_write_steps", "website_check_text", "website_clear_everything", "__PORTAL_ORIGIN__/exam_fee_desk", "https://nijama.tnjobs.site/nijama"]
         },
         {
             # Separate so that text on a hostile screen, which the guide has to read and

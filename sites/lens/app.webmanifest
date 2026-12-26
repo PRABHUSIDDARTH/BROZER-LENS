@@ -1,0 +1,20 @@
+{
+  "name": "BROZER Lens",
+  "short_name": "Lens",
+  "description": "Explains a confusing screen without your personal details.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6b3a",
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "share_target": {
+    "action": "share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "screen", "accept": ["image/png", "image/jpeg", "image/webp"] }] }
+  }
+}
