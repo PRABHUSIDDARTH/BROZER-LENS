@@ -1,0 +1,27 @@
+/* The agent runtime's chat, dressed for the page it sits in. Partly adapted from the
+   agentify-website skill's templates/assistant.css (Apache-2.0, Cognizant AI Lab). */
+#agent-app { --ns-font: Anek, "Segoe UI", system-ui, sans-serif; --ns-bg: #fff; --ns-panelbg: #fff; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 29rem; margin-top: .5rem; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-consent { background: #fff8d6; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+.behind { margin: .8rem 0; }
+.behind summary { cursor: pointer; }
+body > dialog { max-width: 34rem; width: 88%; max-height: 85vh; overflow: auto; border: 0; border-radius: 6px; padding: 1.6rem; color: inherit; font: inherit; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); }
+body > dialog::backdrop { background: none; }
+body > dialog h2 { margin: 0 0 .5rem; }
+body > dialog button { margin: 1rem .8rem 0 0; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(45%) 1fr; gap: .2rem 1rem; margin: .8rem 0; }
+.assistant-review dl:empty { display: none; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }

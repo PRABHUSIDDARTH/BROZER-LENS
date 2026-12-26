@@ -1,0 +1,4 @@
+sites/lens/vendor/** linguist-vendored -text
+tools/agentify/** linguist-vendored
+*.png binary
+*.woff2 binary

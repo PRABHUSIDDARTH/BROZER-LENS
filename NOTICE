@@ -1,0 +1,36 @@
+BROZER Lens
+Licensed under the Apache License, Version 2.0.
+
+This project includes or adapts:
+
+- The browser agent runtime, build scripts and bridge page in tools/agentify, copied
+  unchanged from https://github.com/cognizant-ai-labs/agentic-web (Apache-2.0).
+  sites/shared/assistant-mount.js and assistant.css are adapted from its templates.
+- Tesseract.js, Tesseract.js-core and the English, Tamil and Hindi language data in
+  sites/lens/vendor/tesseract (Apache-2.0).
+- The Anek typefaces in sites/lens/fonts, Copyright 2021 The Anek Project Authors
+  (SIL Open Font License 1.1, see fonts/OFL.txt).
+- Two ideas in sites/lens/js/guard/vault.js, written again in JavaScript from
+  browser_use/repl/session.py of https://github.com/browser-use/browser-use:
+
+  MIT License
+
+  Copyright (c) 2024 Gregor Zunic
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
