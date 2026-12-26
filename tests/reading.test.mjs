@@ -129,6 +129,25 @@ test("hides names and numbers in Tamil and Hindi tables", () => {
   ["NAME:राहुल शर्मा", "NAME:महेश शर्मा", "ADDRESS:12, गांधी नगर"]);
 });
 
+test("a badly read name or email after its label is still hidden", () => {
+  assert.deepEqual(shown(read(line(10, [10, "தந்தை பெயர்"], [260, "©@&606ULD முருகன்"]))), ["NAME:©@&606ULD முருகன்"]);
+  assert.deepEqual(shown(read(line(10, [10, "Student name"], [260, "meena R4vi"]))), ["NAME:meena R4vi"]);
+  assert.deepEqual(shown(read(line(10, [10, "Email address"], [260, "meena.rexample"]))), ["EMAIL:meena.rexample"]);
+});
+
+test("an empty name box does not hide the button or sentence below it", () => {
+  assert.deepEqual(shown(read(line(10, [10, "Student name"]), line(60, [14, "Proceed to pay"]))), []);
+  assert.deepEqual(shown(read(line(10, [10, "Student name"]), line(60, [14, "It has to match your college records"]))), []);
+});
+
+test("a name that starts like a button is still hidden", () => {
+  assert.deepEqual(shown(read(line(10, [10, "Student name"]), line(45, [14, "Grant Smith"]))), ["NAME:Grant Smith"]);
+});
+
+test("a badly read Rs. does not become part of the amount", () => {
+  assert.equal(read(line(10, [10, "Pay 5s. 2,000"])).items[0].text, "Pay Rs. 2,000");
+});
+
 test("spots scam signs in Tamil and Hindi", () => {
   assert.deepEqual(codes("₹2,000 பெற உங்கள் UPI பின் எண்ணை உள்ளிடவும்"), ["1:pin-to-receive"]);
   assert.deepEqual(codes("OTP எண்ணை எங்கள் முகவரிடம் பகிரவும்"), ["1:share-code"]);

@@ -1,6 +1,7 @@
 // Turns the words read from a picture into numbered items, and marks the personal ones.
 // Plain data in and out, so it runs in tests without a browser.
 import { detect, isBareLabel, isPlaceholder, visible } from "./guard/detect.js";
+import { buttonIn } from "./risk.js";
 
 const height = (box) => box.y1 - box.y0;
 const join = (boxes) => ({
@@ -38,7 +39,9 @@ export function toItems(lines) {
   }
   const items = pieces.map((piece) => {
     let text = "";
-    const words = piece.map((word) => {
+    const words = piece.map((word, index) => {
+      // A large "Rs." is sometimes read as "5s.", which looks like part of the amount.
+      if (/^\Ss\.?$/.test(word.text.trim()) && /^\d[\d,]*(?:\.\d+)?$/.test(piece[index + 1]?.text.trim() ?? "")) word = { ...word, text: "Rs." };
       const start = text ? text.length + 1 : 0;
       text += (text ? " " : "") + word.text.trim();
       return { ...word, start, end: text.length };
@@ -77,7 +80,15 @@ function valuesOf(label, kind, items) {
     && item.box.x0 < label.box.x1 && item.box.x0 > label.box.x0 - size * 2)
     .sort((a, b) => a.box.y0 - b.box.y0)[0];
   const shape = LOOKS_LIKE[kind] ?? /\d/;
-  return [beside, below].filter((item) => item && !isBareLabel(item.text) && !isPlaceholder(item.text) && shape.test(item.text));
+  // "Grant" or "Sign" can start a name, so only plain action buttons are ruled out.
+  const isAction = (text) => ["final", "safe"].includes(buttonIn(text)?.level);
+  const possible = [beside, below].filter((item) => item && !isBareLabel(item.text) && !isPlaceholder(item.text) && !isAction(item.text));
+  // A sentence under an empty name box is not a name.
+  const clear = possible.filter((item) => shape.test(item.text) && (kind !== "NAME" || item.text.split(" ").length <= 5));
+  if (clear.length || !(kind in LOOKS_LIKE)) return clear;
+  // Nothing beside or below looks right, so the value may have been read badly. Hide any
+  // short text there rather than let half a name through.
+  return possible.filter((item) => /[\p{L}\p{N}]/u.test(item.text) && item.text.split(" ").length <= 5);
 }
 
 /** An amount of money is what the visitor most needs to know, and it names nobody. */
