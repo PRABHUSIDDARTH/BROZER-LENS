@@ -1,0 +1,30 @@
+# Runs the challenge organisers' Stage 1 checker on the live sites.
+# Optional repository secret: CONFORMANCE_OTARI_API_KEY, for the one real model request.
+name: Check live sites
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/check-live.yml]
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ["https://brozer-lens.pages.dev/", "https://kaveri-fee-desk.pages.dev/"]
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: cognizant-ai-labs/agentic-web }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node conformance/check_site.mjs "$SITE"
+        env:
+          SITE: ${{ matrix.site }}
+          CONFORMANCE_OTARI_API_KEY: ${{ secrets.CONFORMANCE_OTARI_API_KEY }}

@@ -4,6 +4,8 @@
 
 **Stuck on a confusing web page? Show Lens a screenshot. Your personal details are blacked out in your browser before any AI reads a word.**
 
+**Live:** [BROZER Lens](https://brozer-lens.pages.dev/) and the demo [college fee portal](https://kaveri-fee-desk.pages.dev/) it can ask
+
 Lens is an open agentic website for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). Most of the web has no agents. Lens lets agents help with those pages anyway, from a screenshot, without seeing who you are.
 
 ![The guide points at the payment button and writes the steps, with personal details blacked out](docs/screenshots/2-guide-points-and-writes-steps.png)

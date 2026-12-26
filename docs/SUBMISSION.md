@@ -35,17 +35,17 @@ Say it in your own words, on camera or as a voice-over. Add your AI key before y
 
 ## Row for docs/agentic_websites.md
 
-Open a pull request to the agentic-web repository with this row, using your own addresses:
+Open a pull request to the agentic-web repository with this row, and put in your team name:
 
-`|https://YOUR-LENS.pages.dev/|BROZER Lens| Stuck on a confusing page? Add a screenshot: personal details are blacked out in the browser, fixed rules show which button cannot be undone, and two agents explain the rest. Asks a site's own agent for official steps after a consent card. Callable by peers: its bridge shares check_text with every site.| YOUR-TEAM | [Link](https://YOUR-LENS.pages.dev/screen_guide.network.json) |`
+`|https://brozer-lens.pages.dev/|BROZER Lens| Stuck on a confusing page? Add a screenshot: personal details are blacked out in the browser, fixed rules show which button cannot be undone, and two agents explain the rest. Asks a site's own agent for official steps after a consent card. Callable by peers: its bridge shares check_text with every site.| YOUR-TEAM | [Link](https://brozer-lens.pages.dev/screen_guide.network.json) |`
 
 ## Before you submit
 
 - [ ] Everyone on the team is an adult where they live, and one person is named as the representative.
 - [ ] padmanabhansb08 has agreed in writing to the Apache-2.0 release.
-- [ ] Both sites are live on https, on two different hosts.
+- [x] Both sites are live on https, on two different hosts: https://brozer-lens.pages.dev/ and https://kaveri-fee-desk.pages.dev/
 - [ ] The checker says `Result: PASS` for both live addresses, with a real key set:
-      `CONFORMANCE_OTARI_API_KEY=... node conformance/check_site.mjs https://YOUR-LENS.pages.dev/`
+      `CONFORMANCE_OTARI_API_KEY=... node conformance/check_site.mjs https://brozer-lens.pages.dev/`
 - [ ] You asked the live site at least ten real questions with a real model, including in Tamil, and the answers were right.
 - [x] The repository is public: https://github.com/PRABHUSIDDARTH/BROZER-LENS
 - [ ] The video is public on YouTube, under 2 minutes, with no music.
